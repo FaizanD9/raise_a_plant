@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Raise a Plant — accueil heuristique</title>
+        <link rel="stylesheet" href="../css/style.css">
+    </head>
+    <body>
+        <header id="site-header">        <!--- header logo title barre de navigation --->
+            <div>
+                <div class="header-top">
+                    <a class="header-text" href="heuristique.html">Raise a Plant</a>
+                        
+                        <nav class="tabs">
+                            <a class="tab" href="heuristique.html" aria-current="page">Accueil</a>
+                            <a class="tab" href="dashboard.html">Dashboard</a>
+                            <a class="tab" href="equipe.html">Qui Sommes Nous</a>
+                        </nav>
+                </div>
+                <p class="slogan">slogan hyper stylé toi meme tu sais</p>
+            </div>
+        </header>       
+        <main>
+        <div class="panel">             <!--- div avec lien pour passer à la méthode vectorielle --->
+            <p>
+                Cette page utilise la méthode de recherche heuristique. </br> <a href="vectorielle.html">Aller vers la page d'accueil avec la méthode vectorielle</a>
+            </p>
+        </div>
+        
+        <div class="panel recommendation-panel">       <!--- div avec formulaire pour recommendation ; utilise l'api JS --->
+            <form id="recommendation-form" class="recommendation-form">
+                <h2>Rechercher une plante</h2>
+
+                <fieldset class="field">
+                    <legend>Cycle</legend>
+                    <label><input type="radio" name="cycle" value="" checked> Peu importe</label>
+                    <label><input type="radio" name="cycle" value="perennial"> Vivace</label>
+                    <label><input type="radio" name="cycle" value="annual"> Annuelle</label>
+                    <label><input type="radio" name="cycle" value="biennial"> Bisannuelle</label>
+                    <label><input type="radio" name="cycle" value="biannual"> Biannuelle</label>
+                </fieldset>
+
+                <fieldset class="field">
+                    <legend>Arrosage</legend>
+                    <label><input type="radio" name="watering" value="" checked> Peu importe</label>
+                    <label><input type="radio" name="watering" value="minimum"> Minimum</label>
+                    <label><input type="radio" name="watering" value="average"> Moyen</label>
+                    <label><input type="radio" name="watering" value="frequent"> Fréquent</label>
+                </fieldset>
+
+                <fieldset id="sunlight-fieldset" class="field">
+                    <legend>Ensoleillement</legend>
+                    <small>Vous pouvez sélectionner plusieurs options.</small>
+                    <label><input type="radio" id="sunlight-any" name="sunlight" value="" checked> Peu importe</label>     
+                    <label><input type="checkbox" name="sunlight" value="full_shade"> Ombre complète</label>
+                    <label><input type="checkbox" name="sunlight" value="part_shade"> Ombre partielle</label>
+                    <label><input type="checkbox" name="sunlight" value="sun-part_shade"> Ensoleillement partiel</label>
+                    <label><input type="checkbox" name="sunlight" value="full_sun"> Plein soleil</label>
+                </fieldset>
+
+                <fieldset class="field">
+                    <legend>Niveau d'entretien</legend>
+                    <label><input type="radio" name="care_level" value="" checked> Peu importe</label>
+                    <label><input type="radio" name="care_level" value="low"> Facile</label>
+                    <label><input type="radio" name="care_level" value="medium"> Moyen</label>
+                    <label><input type="radio" name="care_level" value="high"> Élevé</label>
+                </fieldset>
+
+                <div class="field">
+                    <span>Sol</span>
+                    <details class="checkbox-dropdown">
+                        <summary>Sélectionner les sols</summary>
+                        <fieldset id="soil-fieldset" class="checkbox-dropdown-options">
+                            <label><input type="radio" id="soil-any" name="soil" value="" checked> Peu importe</label>
+                            <label><input type="checkbox" name="soil" value="acidic"> Acide</label>
+                            <label><input type="checkbox" name="soil" value="rocky"> Rocheux</label>
+                            <label><input type="checkbox" name="soil" value="gravelly"> Caillouteux</label>
+                            <label><input type="checkbox" name="soil" value="dry"> Sec</label>
+                            <label><input type="checkbox" name="soil" value="well-drained"> Bien drainé</label>
+                            <label><input type="checkbox" name="soil" value="moist"> Humide</label>
+                        </fieldset>
+                    </details>
+                </div>
+
+                <fieldset class="field">
+                    <legend>Plante d'intérieur</legend>
+                    <label><input type="radio" name="indoor" value="" checked> Peu importe</label>
+                    <label><input type="radio" name="indoor" value="true"> Oui</label>
+                    <label><input type="radio" name="indoor" value="false"> Non</label>
+                </fieldset>
+
+                <fieldset class="field">
+                    <legend>Produit des fruits</legend>
+                    <label><input type="radio" name="fruits" value="" checked> Peu importe</label>
+                    <label><input type="radio" name="fruits" value="true"> Oui</label>
+                    <label><input type="radio" name="fruits" value="false"> Non</label>
+                </fieldset>
+
+                <div class="actions">
+                    <button type="submit" class="button button-primary">Chercher</button>
+                    <button type="reset" class="button">Réinitialiser</button>
+                </div>
+            </form>
+        </div>
+
+        <section id="recommendation-results" class="panel results" aria-live="polite">
+            <p class="placeholder">Les recommandations apparaîtront ici.</p>
+        </section>
+        </main>
+        <footer id="site-footer">            <!--- footer licence données --->
+            <p>Données : <a href="https://perenual.com/docs/api" target="_blank">Perenual</a></p>
+        </footer>       
+
+        <script src="../js/formulaire.js"></script>
+    </body>
+</html>
