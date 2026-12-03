@@ -38,14 +38,7 @@ a { color: var(--accent); }
 .header-text { font-size: 1.5rem; font-weight: 700; color: var(--accent); text-decoration: none; }
 .header-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .header-menu { position: relative; margin: 0; }
-.header-menu > summary {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 2.5rem; height: 2.5rem; border: 1px solid var(--border);
-  border-radius: 8px; background: var(--background-1); color: var(--text-primary);
-  cursor: pointer; list-style: none;
-}
-.header-menu > summary::-webkit-details-marker { display: none; }
-.header-menu > summary svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
 .header-menu .tabs {
   position: absolute; top: calc(100% + .5rem); right: 0; z-index: 1;
   min-width: max-content; flex-direction: column; gap: 0;
@@ -113,19 +106,85 @@ small { display: block; font-size: .8rem; margin-top: .4rem; }
   font: inherit; padding: .5rem .6rem; width: 100%;
   border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text-primary);
 }
+
+/* ---- Formulaire de recommandation ---- */
+.recommendation-panel { width: 100%; max-width: 760px; }
+.recommendation-form h2 { margin-top: 0; }
+.recommendation-form fieldset.field {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .75rem 1rem;
+}
+.recommendation-form legend {
+  padding: 0 .35rem;
+  font-weight: 600;
+}
+.recommendation-form fieldset.field label {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  margin: .25rem .75rem .25rem 0;
+}
+.recommendation-form fieldset.field small {
+  margin: 0 0 .25rem;
+}
+.recommendation-form select[multiple] {
+  min-height: 2.6rem;
+  font: inherit;
+  padding: .35rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text-primary);
+}
+
 .field { display: block; margin-bottom: .9rem; }
 .field > span { display: block; font-weight: 600; margin-bottom: .25rem; }
-.field-inline { display: flex; align-items: center; gap: .5rem; }
-.field-inline > span { margin: 0; font-weight: 400; }
-.field-row { display: grid; grid-template-columns: 1.7fr 1fr; gap: .75rem; align-items: end; }
 .actions { display: flex; gap: .5rem; }
 
-.slider-row { margin-bottom: 1rem; }
-.slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
-.slider-toggle { font-weight: 600; display: flex; align-items: center; gap: .4rem; }
-.slider-value { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.slider-row input[type="range"] { width: 100%; accent-color: var(--accent); margin: .35rem 0 0; }
-.slider-ends { display: flex; justify-content: space-between; color: var(--text-muted); font-size: .8rem; }
+.checkbox-dropdown {
+  position: relative;
+  max-width: 100%;
+}
+.checkbox-dropdown summary {
+  list-style: none;
+  cursor: pointer;
+  padding: .5rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text-primary);
+  font-weight: 400;
+}
+.checkbox-dropdown summary::-webkit-details-marker {
+  display: none;
+}
+.checkbox-dropdown summary::after {
+  content: "▾";
+  float: right;
+}
+.checkbox-dropdown[open] summary::after {
+  content: "▴";
+}
+.checkbox-dropdown-options {
+  position: absolute;
+  z-index: 10;
+  width: 100%;
+  margin-top: .25rem;
+  padding: .5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 4px 12px #0000001a;
+}
+.checkbox-dropdown-options label {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .35rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
 
 /* ---- Résultats ---- */
 .results:empty { display: none; }
