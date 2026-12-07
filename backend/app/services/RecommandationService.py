@@ -18,23 +18,6 @@ POIDS_HEURISTIQUE = {
 SOFT_CRITERIA_KEYS = ("cycle", "watering", "soil", "sunlight", "care_level")
 
 
-def parse_pg_array(raw_value):
-    """Transforme '{Full sun,part shade}' ou '{"Full sun","part shade"}' en liste ["Full sun","part shade"]"""
-    if not raw_value:
-        return []
-    cleaned = str(raw_value).strip()
-    if cleaned.startswith("{") and cleaned.endswith("}"):
-        cleaned = cleaned[1:-1]
-    if not cleaned:
-        return []
-    result = []
-    for item in cleaned.split(","):
-        val = item.strip().strip('"').strip("'")
-        if val:
-            result.append(val)
-    return result
-
-
 def make_token(prefix, value):
     """Normalise une valeur en token unique sans espace : 'sunlight__full_sun'.
     Exemple : prefix : sunlight value : full sun"""
@@ -126,7 +109,8 @@ class RecommendationService:
         """
         if approach not in ("heuristic", "vector"):
             raise ValueError(f"Approche inconnue : {approach}")
-
+        if criteria is None:
+            criteria = {}
         page = max(1, int(page))
         per_page = max(1, min(int(per_page), max_results))
 
