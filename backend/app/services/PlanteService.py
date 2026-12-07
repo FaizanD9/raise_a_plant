@@ -31,21 +31,20 @@ class PlanteService:
         """ensemble des id des plantes d'une catégorie"""
         return self.pdao.findIdsByFamily(family)
 
-    def getCategories(self):
-        """catégories avec le nombre de plantes de chacune"""
-        categories = []
+    def getFamilies(self):
+        """familles avec le nombre de plantes de chacune"""
+        families = []
         for category, plant_count in self.pdao.findAllFamiliesWithCount():
-            item = category.to_dict()
+            item = {'family': category}
             item['plant_count'] = plant_count
-            categories.append(item)
-        return categories
+            families.append(item)
+        return families
 
     def getPlantsPage(self, family=None, search=None, page=1, per_page=24):
         """page de la liste des plantes, avec filtres optionnels"""
-        plants= self.pdao.findPage(
+        plants, total= self.pdao.findPage(
             family=family, search=search, page=page, per_page=per_page
         )
-        total = len(plants)
         return {
             'items': [plant.to_dict() for plant in plants],
             'page': page,
