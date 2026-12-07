@@ -3,7 +3,7 @@ import math
 import time
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-
+from app.services.utils import format_plant_dict, parse_pg_array
 #Un Token c'est un soft_criteria (sunlight,watering,...) deux tirets et sa valeur. Ex : sunlight__full_sun
 
 
@@ -18,29 +18,31 @@ POIDS_HEURISTIQUE = {
 SOFT_CRITERIA_KEYS = ("cycle", "watering", "soil", "sunlight", "care_level")
 
 
-def parse_pg_array(raw_value):
-    """Transforme '{Full sun,part shade}' ou '{"Full sun","part shade"}' en liste ["Full sun","part shade"]"""
-    if not raw_value:
-        return []
-    cleaned = str(raw_value).strip()
-    if cleaned.startswith("{") and cleaned.endswith("}"):
-        cleaned = cleaned[1:-1]
-    if not cleaned:
-        return []
-    result = []
-    for item in cleaned.split(","):
-        val = item.strip().strip('"').strip("'")
-        if val:
-            result.append(val)
-    return result
-
-
 def make_token(prefix, value):
     """Normalise une valeur en token unique sans espace : 'sunlight__full_sun'.
     Exemple : prefix : sunlight value : full sun"""
     clean = str(value).strip().lower().replace(" ", "_")
     return f"{prefix}__{clean}"
 
+
+def clean_list_criteria(raw_value):
+    """Transforme une liste ou une chaîne en liste propre de chaînes en minuscules."""
+    if raw_value is None:
+        return []
+
+    if isinstance(raw_value, list):
+        items = raw_value
+    else:
+        items = [raw_value]
+
+    cleaned = []
+    for item in items:
+        if item is not None:
+            val = str(item).strip().lower()
+            if val != "":
+                cleaned.append(val)
+
+    return cleaned
 
 class RecommendationService:
     def __init__(self, plante_dao, run_dao):
@@ -107,7 +109,8 @@ class RecommendationService:
         """
         if approach not in ("heuristic", "vector"):
             raise ValueError(f"Approche inconnue : {approach}")
-
+        if criteria is None:
+            criteria = {}
         page = max(1, int(page))
         per_page = max(1, min(int(per_page), max_results))
 
@@ -115,10 +118,18 @@ class RecommendationService:
 
         indoor_only = bool(criteria.get("indoor"))
         fruits_only = bool(criteria.get("fruits"))
-        has_soft_criteria = any(
-            bool(criteria.get(k) and str(criteria.get(k)).strip())
-            for k in SOFT_CRITERIA_KEYS
-        )
+
+
+        has_soft_criteria = False
+        for key in SOFT_CRITERIA_KEYS:
+            val = criteria.get(key)
+            if isinstance(val, list):
+                if len(clean_list_criteria(val)) > 0:
+                    has_soft_criteria = True
+                    break
+            elif val is not None and str(val).strip() != "":
+                has_soft_criteria = True
+                break
 
         # 1. Filtrage strict (définit corpus_size) : On filtre indoor et fruits, et ça nous donne la liste des candidats.
         candidates = self._filter_candidates(
@@ -167,6 +178,14 @@ class RecommendationService:
                 query_text=json.dumps(criteria, ensure_ascii=False),
             )
 
+        # 5. Formatage des résultats pour le JSON
+        results_list = []
+        for plant, score in page_items:
+            results_list.append({
+                "score": score,
+                "plant": format_plant_dict(plant),
+            })
+
         return {
             "approach": approach,
             "metrics": {
@@ -181,42 +200,56 @@ class RecommendationService:
                 "total_results": total_results,
                 "total_pages": total_pages,
             },
-            "results": [
-                {
-                    "score": score,
-                    "plant": plant.to_dict(),
-                }
-                for plant, score in page_items
-            ],
+            "results": results_list,
         }
 
     def _score_heuristic(self, candidates, criteria):
         """Algorithme 1 : règles if/then avec barème de points."""
-        cycle_q = criteria.get("cycle", "").strip().lower() if criteria.get("cycle") else None
-        watering_q = criteria.get("watering", "").strip().lower() if criteria.get("watering") else None
-        care_q = criteria.get("care_level", "").strip().lower() if criteria.get("care_level") else None
-        sunlight_q = criteria.get("sunlight", "").strip().lower() if criteria.get("sunlight") else None
-        soil_q = criteria.get("soil", "").strip().lower() if criteria.get("soil") else None
+        cycle_q = None
+        if criteria.get("cycle"):
+            cycle_q = str(criteria["cycle"]).strip().lower()
+
+        watering_q = None
+        if criteria.get("watering"):
+            watering_q = str(criteria["watering"]).strip().lower()
+
+        care_q = None
+        if criteria.get("care_level"):
+            care_q = str(criteria["care_level"]).strip().lower()
+
+        sunlight_list = clean_list_criteria(criteria.get("sunlight"))
+        soil_list = clean_list_criteria(criteria.get("soil"))
 
         results = []
         for _, item in candidates:
             score = 0.0
 
             if cycle_q and item["cycle"] == cycle_q:
-                score += POIDS_HEURISTIQUE["cycle"]
+                score = score + POIDS_HEURISTIQUE["cycle"]
             if watering_q and item["watering"] == watering_q:
-                score += POIDS_HEURISTIQUE["watering"]
+                score = score + POIDS_HEURISTIQUE["watering"]
             if care_q and item["care_level"] == care_q:
-                score += POIDS_HEURISTIQUE["care_level"]
-            if sunlight_q and sunlight_q in item["sunlights"]:
-                score += POIDS_HEURISTIQUE["sunlight"]
-            if soil_q and soil_q in item["soils"]:
-                score += POIDS_HEURISTIQUE["soil"]
+                score = score + POIDS_HEURISTIQUE["care_level"]
+
+            # Pour sunlight : on accorde les points dès qu'au moins une valeur correspond
+            if len(sunlight_list) > 0:
+                for s in sunlight_list:
+                    if s in item["sunlights"]:
+                        score = score + POIDS_HEURISTIQUE["sunlight"]
+                        break
+
+            # Même logique pour soil
+            if len(soil_list) > 0:
+                for soil in soil_list:
+                    if soil in item["soils"]:
+                        score = score + POIDS_HEURISTIQUE["soil"]
+                        break
 
             if score > 0:
                 results.append((item["plant"], score))
 
         return results
+
 
     def _score_vector(self, candidates, criteria):
         """Algorithme 2 : TF-IDF pré-calculé + similarité cosinus."""
@@ -227,10 +260,14 @@ class RecommendationService:
             query_tokens.append(make_token("watering", criteria["watering"]))
         if criteria.get("care_level"):
             query_tokens.append(make_token("care", criteria["care_level"]))
-        if criteria.get("sunlight"):
-            query_tokens.append(make_token("sunlight", criteria["sunlight"]))
-        if criteria.get("soil"):
-            query_tokens.append(make_token("soil", criteria["soil"]))
+
+        sunlight_list = clean_list_criteria(criteria.get("sunlight"))
+        for s in sunlight_list:
+            query_tokens.append(make_token("sunlight", s))
+
+        soil_list = clean_list_criteria(criteria.get("soil"))
+        for soil in soil_list:
+            query_tokens.append(make_token("soil", soil))
 
         if not query_tokens or self._tfidf_matrix is None:
             return []
