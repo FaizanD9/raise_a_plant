@@ -276,11 +276,11 @@ class RecommendationService:
         if criteria.get("care_level"):
             query_tokens.append(make_token("care", criteria["care_level"]))
 
-        sunlight_list = normalize_list_criteria(criteria.get("sunlight"))
+        sunlight_list = clean_list_criteria(criteria.get("sunlight"))
         for s in sunlight_list:
             query_tokens.append(make_token("sunlight", s))
 
-        soil_list = normalize_list_criteria(criteria.get("soil"))
+        soil_list = clean_list_criteria(criteria.get("soil"))
         for soil in soil_list:
             query_tokens.append(make_token("soil", soil))
 
