@@ -3,7 +3,7 @@ import math
 import time
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-
+from app.services.utils import format_plant_dict, parse_pg_array
 #Un Token c'est un soft_criteria (sunlight,watering,...) deux tirets et sa valeur. Ex : sunlight__full_sun
 
 
@@ -194,6 +194,14 @@ class RecommendationService:
                 query_text=json.dumps(criteria, ensure_ascii=False),
             )
 
+        # 5. Formatage des résultats pour le JSON
+        results_list = []
+        for plant, score in page_items:
+            results_list.append({
+                "score": score,
+                "plant": format_plant_dict(plant),
+            })
+
         return {
             "approach": approach,
             "metrics": {
@@ -208,13 +216,7 @@ class RecommendationService:
                 "total_results": total_results,
                 "total_pages": total_pages,
             },
-            "results": [
-                {
-                    "score": score,
-                    "plant": plant.to_dict(),
-                }
-                for plant, score in page_items
-            ],
+            "results": results_list,
         }
 
     def _score_heuristic(self, candidates, criteria):
@@ -264,7 +266,6 @@ class RecommendationService:
 
         return results
 
-        return results
 
     def _score_vector(self, candidates, criteria):
         """Algorithme 2 : TF-IDF pré-calculé + similarité cosinus."""
