@@ -23,7 +23,7 @@ def list_plants():
 @plantes_bp.get("/families")
 def list_families():
     """familles avec leur nombre de plantes"""
-    return jsonify(_service().getCategories())
+    return jsonify(_service().getFamilies())
 
 
 @plantes_bp.get("/count")
