@@ -33,8 +33,8 @@ def count_plants():
 
 @plantes_bp.get("/<int:plant_id>")
 def get_plant(plant_id):
-    """fiche d'une plante"""
+    """fiche d'une plante (le service renvoie déjà un dictionnaire)"""
     plant = _service().getPlantById(plant_id)
     if plant is None:
         return jsonify({"error": f"Plante {plant_id} introuvable"}), 404
-    return jsonify(plant.to_dict())
+    return jsonify(plant)
