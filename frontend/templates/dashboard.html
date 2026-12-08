@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Raise a Plant — tableau de bord</title>
+        <link rel="stylesheet" href="../css/style.css">
+        <style>
+            /* styles propres au tableau de bord (graphiques en barres) */
+            .wide { width: 100%; }
+            .legend { display: flex; gap: 1.25rem; flex-wrap: wrap; margin: .25rem 0 1rem; color: var(--text-secondary); font-size: .9rem; }
+            .legend .swatch { width: 12px; height: 12px; }
+            .bar-row { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: .6rem; margin: .35rem 0; }
+            .bar-name { color: var(--text-secondary); font-size: .85rem; }
+            .bar-zone { display: flex; align-items: center; gap: .5rem; min-height: 24px; }
+            .bar { height: 18px; min-width: 2px; border-radius: 0 4px 4px 0; cursor: default; }
+            .bar-value { font-variant-numeric: tabular-nums; font-size: .85rem; color: var(--text-primary); white-space: nowrap; }
+            #tooltip { position: fixed; z-index: 50; pointer-events: none; background: var(--text-primary); color: #fff; font-size: .8rem; padding: .3rem .55rem; border-radius: 6px; }
+            .section-title { margin: 0 0 .25rem; }
+        </style>
+    </head>
+    <body>
+        <header id="site-header">        <!--- header logo title barre de navigation (identique aux pages d'accueil) --->
+            <div>
+                <div class="header-top">
+                    <a class="header-text" href="heuristique.html">Raise a Plant</a>
+
+                        <nav class="tabs">
+                            <a class="tab" href="heuristique.html">Accueil</a>
+                            <a class="tab is-active" href="dashboard.html" aria-current="page">Dashboard</a>
+                            <a class="tab" href="equipe.html">Qui Sommes Nous</a>
+                        </nav>
+                </div>
+                <p class="slogan">slogan hyper stylé toi meme tu sais</p>
+            </div>
+        </header>
+
+
+        <main>
+        <div class="panel method-banner">
+            <p class="method-name"><b>Tableau de bord : comparaison des deux méthodes de recommandation</b></p>
+            <p>
+                Choisissez vos critères : la même recherche est lancée avec la <b>méthode heuristique</b>
+                (barème de points) et avec la <b>méthode vectorielle</b> (TF-IDF + similarité cosinus).
+                On compare ensuite leur rapidité et le nombre de plantes trouvées.
+            </p>
+        </div>
+
+        <div class="panel recommendation-panel">       <!--- formulaire : mêmes critères que les pages d'accueil --->
+            <form id="recommendation-form" class="recommendation-form">
+                <h2>Critères de la recherche</h2>
+
+                <fieldset class="field">
+                    <legend>Cycle</legend>
+                    <label><input type="radio" name="cycle" value="" checked> Peu importe</label>
+                    <label><input type="radio" name="cycle" value="perennial"> Vivace</label>
+                    <label><input type="radio" name="cycle" value="annual"> Annuelle</label>
+                    <label><input type="radio" name="cycle" value="biennial"> Bisannuelle</label>
+                    <label><input type="radio" name="cycle" value="biannual"> Biannuelle</label>
+                </fieldset>
+
+                <fieldset class="field">
+                    <legend>Arrosage</legend>
+                    <label><input type="radio" name="watering" value="" checked> Peu importe</label>
+                    <label><input type="radio" name="watering" value="minimum"> Minimum</label>
+                    <label><input type="radio" name="watering" value="average"> Moyen</label>
+                    <label><input type="radio" name="watering" value="frequent"> Fréquent</label>
+                </fieldset>
+
+                <fieldset id="sunlight-fieldset" class="field">
+                    <legend>Ensoleillement</legend>
+                    <small>Vous pouvez sélectionner plusieurs options.</small>
+                    <label><input type="radio" id="sunlight-any" name="sunlight" value="" checked> Peu importe</label>
+                    <label><input type="checkbox" name="sunlight" value="full_shade"> Ombre complète</label>
+                    <label><input type="checkbox" name="sunlight" value="part_shade"> Ombre partielle</label>
+                    <label><input type="checkbox" name="sunlight" value="sun-part_shade"> Ensoleillement partiel</label>
+                    <label><input type="checkbox" name="sunlight" value="full_sun"> Plein soleil</label>
+                </fieldset>
+
+                <fieldset class="field">
+                    <legend>Niveau d'entretien</legend>
+                    <label><input type="radio" name="care_level" value="" checked> Peu importe</label>
+                    <label><input type="radio" name="care_level" value="low"> Facile</label>
+                    <label><input type="radio" name="care_level" value="medium"> Moyen</label>
+                    <label><input type="radio" name="care_level" value="high"> Élevé</label>
+                </fieldset>
+
+                <div class="field">
+                    <span>Sol</span>
+                    <details class="checkbox-dropdown">
+                        <summary>Sélectionner les sols</summary>
+                        <fieldset id="soil-fieldset" class="checkbox-dropdown-options">
+                            <label><input type="radio" id="soil-any" name="soil" value="" checked> Peu importe</label>
+                            <label><input type="checkbox" name="soil" value="acidic"> Acide</label>
+                            <label><input type="checkbox" name="soil" value="rocky"> Rocheux</label>
+                            <label><input type="checkbox" name="soil" value="gravelly"> Caillouteux</label>
+                            <label><input type="checkbox" name="soil" value="dry"> Sec</label>
+                            <label><input type="checkbox" name="soil" value="well-drained"> Bien drainé</label>
+                            <label><input type="checkbox" name="soil" value="moist"> Humide</label>
+                        </fieldset>
+                    </details>
+                </div>
+
+                <fieldset class="field">
+                    <legend>Plante d'intérieur</legend>
+                    <label><input type="radio" name="indoor" value="" checked> Peu importe</label>
+                    <label><input type="radio" name="indoor" value="true"> Oui</label>
+                    <label><input type="radio" name="indoor" value="false"> Non</label>
+                </fieldset>
+
+                <fieldset class="field">
+                    <legend>Produit des fruits</legend>
+                    <label><input type="radio" name="fruits" value="" checked> Peu importe</label>
+                    <label><input type="radio" name="fruits" value="true"> Oui</label>
+                    <label><input type="radio" name="fruits" value="false"> Non</label>
+                </fieldset>
+
+                <div class="actions">
+                    <button type="submit" class="button button-primary">Comparer les deux méthodes</button>
+                    <button type="reset" class="button">Réinitialiser</button>
+                </div>
+            </form>
+        </div>
+
+        <!--- résultats de la comparaison (remplis par dashboard.js) --->
+        <section id="dashboard-results" class="panel results wide" aria-live="polite">
+            <p class="placeholder">Lancez une comparaison pour voir le tableau de bord.</p>
+        </section>
+
+
+        </main>
+        <footer id="site-footer">            <!--- footer licence données --->
+            <p>Données : <a href="https://perenual.com/docs/api" target="_blank">Perenual</a></p>
+        </footer>
+
+        <div id="tooltip" role="tooltip" hidden></div>
+        <script type="module" src="../js/dashboard.js"></script>
+    </body>
+</html>

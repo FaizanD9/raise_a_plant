@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Raise a Plant — Résultats de recherche</title>
+        <link rel="stylesheet" href="../css/style.css">
+        <link rel="stylesheet" href="../css/resultats.css">
+    </head>
+    <body>
+        <header id="site-header">
+            <div>
+                <div class="header-top">
+                    <a class="header-text" href="heuristique.html">Raise a Plant</a>
+
+                    <nav class="tabs" aria-label="Navigation principale">
+                        <a class="tab" href="heuristique.html">Accueil</a>
+                        <a class="tab" href="dashboard.html">Dashboard</a>
+                        <a class="tab" href="equipe.html">Qui Sommes Nous</a>
+                    </nav>
+                </div>
+                <p class="slogan">slogan hyper stylé toi meme tu sais</p>
+            </div>
+        </header>
+
+        <main>
+            <section class="panel results-panel">
+                <div class="view-header">
+                    <div>
+                        <h2 id="results-title">Résultats — Approche heuristique</h2>
+                        <p class="hint" id="search-meta">Chargement des critères sélectionnés...</p>
+                    </div>
+                    <div class="actions">
+                        <a class="button" href="heuristique.html">Modifier la recherche</a>
+                    </div>
+                </div>
+
+                <div id="active-criteria" class="criteria-box"></div>
+
+                <div class="tiles" id="results-tiles">
+                    <div class="tile">
+                        <div class="tile-label">Plantes proposées</div>
+                        <div class="tile-value" id="tile-count">0</div>
+                        <div class="tile-note" id="tile-count-note">Triées par score heuristique</div>
+                    </div>
+                    <div class="tile">
+                        <div class="tile-label">Meilleur score</div>
+                        <div class="tile-value" id="tile-top-score">—</div>
+                        <div class="tile-note" id="tile-score-note">Compatibilité critères</div>
+                    </div>
+                    <div class="tile">
+                        <div class="tile-label">Temps d'exécution</div>
+                        <div class="tile-value" id="tile-exec-time">—</div>
+                        <div class="tile-note" id="tile-time-note">Méthode heuristique</div>
+                    </div>
+                </div>
+
+                <div id="results-error" class="error" hidden></div>
+                <div id="results-grid" class="card-grid" aria-live="polite"></div>
+            </section>
+        </main>
+
+        <footer id="site-footer">
+            <p>Données : <a href="https://perenual.com/docs/api" target="_blank" rel="noopener noreferrer">Perenual</a></p>
+        </footer>
+
+        <script type="module" src="../js/resultats.js"></script>
+    </body>
+</html>

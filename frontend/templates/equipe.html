@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Raise a Plant — Qui sommes-nous</title>
+        <link rel="stylesheet" href="../css/style.css">
+        <link rel="stylesheet" href="../css/equipe.css">
+    </head>
+    <body>
+        <header id="site-header">
+            <div>
+                <div class="header-top">
+                    <a class="header-text" href="heuristique.html">Raise a Plant</a>
+
+                    <nav class="tabs" aria-label="Navigation principale">
+                        <a class="tab" href="heuristique.html">Accueil</a>
+                        <a class="tab" href="dashboard.html">Dashboard</a>
+                        <a class="tab is-active" href="equipe.html" aria-current="page">Qui Sommes Nous</a>
+                    </nav>
+                </div>
+                <p class="slogan">slogan hyper stylé toi meme tu sais</p>
+            </div>
+        </header>
+
+        <main>
+            <section class="panel team-section" id="team-description">
+                <h2>Notre équipe</h2>
+                <p>
+                    jsp quoi mettre comme description
+                </p>
+                <p>
+                    ça aussi jsp on verra
+                </p>
+            </section>
+
+            <section class="panel team-section" id="team-members">
+                <h2>Les membres du groupe</h2>
+                <p class="hint">Cliquez sur l'un des 5 aperçus pour afficher sa présentation complète.</p>
+
+                <ul class="team-preview-grid" id="team-preview-list"></ul>
+
+                <article class="member-detail-card" id="member-detail" aria-live="polite"></article>
+            </section>
+        </main>
+
+        <footer id="site-footer">
+            <p>Données : <a href="https://perenual.com/docs/api" target="_blank" rel="noopener noreferrer">Perenual</a></p>
+        </footer>
+
+        <script type="module" src="../js/equipe.js"></script>
+    </body>
+</html>
